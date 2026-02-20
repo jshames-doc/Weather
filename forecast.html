@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Weather Dashboard</title>
+    <title>Shames Family Weather Dashboard</title>
     <style>
         :root {
             --color-cream-50: rgba(252, 252, 249, 1);
@@ -115,9 +115,10 @@
             background: var(--color-surface);
             border: 1px solid var(--color-card-border);
             border-radius: 12px;
-            padding: 1.5rem;
+            padding: 1.25rem;
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
             transition: transform 0.2s ease, box-shadow 0.2s ease;
+            position: relative;
         }
 
         .weather-card:hover {
@@ -125,42 +126,63 @@
             box-shadow: 0 8px 12px rgba(0, 0, 0, 0.1);
         }
 
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.5rem;
+            padding-right: 20px;
+            /* Space for remove button */
+        }
+
+        .location-info {
+            display: flex;
+            align-items: baseline;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
         .location-name {
-            font-size: 1.5rem;
+            font-size: 1.25rem;
             font-weight: 600;
-            margin-bottom: 0.25rem;
             color: var(--color-primary);
         }
 
         .country {
             color: var(--color-text-secondary);
-            font-size: 0.9rem;
-            margin-bottom: 1rem;
+            font-size: 0.85rem;
+        }
+
+        .current-weather {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 0.25rem;
         }
 
         .temperature {
-            font-size: 3rem;
+            font-size: 2.25rem;
             font-weight: 700;
-            margin: 0.5rem 0;
+            margin: 0.25rem 0;
         }
 
         .weather-icon {
-            font-size: 3rem;
-            margin: 0.5rem 0;
+            font-size: 2.5rem;
+            margin: 0.25rem 0;
         }
 
         .condition-text {
-            font-size: 1rem;
+            font-size: 0.9rem;
             color: var(--color-text-secondary);
-            margin-bottom: 0.5rem;
+            margin-bottom: 0.25rem;
         }
 
         .weather-details {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 0.75rem;
-            margin-top: 1rem;
-            padding-top: 1rem;
+            gap: 0.5rem 0.75rem;
+            margin-top: 0.75rem;
+            padding-top: 0.75rem;
             border-top: 1px solid var(--color-card-border);
         }
 
@@ -170,26 +192,26 @@
         }
 
         .detail-label {
-            font-size: 0.85rem;
+            font-size: 0.75rem;
             color: var(--color-text-secondary);
-            margin-bottom: 0.25rem;
+            margin-bottom: 0;
         }
 
         .detail-value {
-            font-size: 1.1rem;
+            font-size: 0.95rem;
             font-weight: 500;
         }
 
         .forecast-section {
-            margin-top: 1.5rem;
-            padding-top: 1rem;
+            margin-top: 1rem;
+            padding-top: 0.75rem;
             border-top: 1px solid var(--color-card-border);
         }
 
         .forecast-title {
-            font-size: 0.95rem;
+            font-size: 0.85rem;
             font-weight: 600;
-            margin-bottom: 0.75rem;
+            margin-bottom: 0.5rem;
             color: var(--color-text-secondary);
         }
 
@@ -202,7 +224,8 @@
         .forecast-day {
             background: rgba(0, 0, 0, 0.02);
             border-radius: 8px;
-            padding: 0.5rem 0.75rem;
+            padding: 0.4rem 0.5rem;
+            text-align: center;
         }
 
         @media (prefers-color-scheme: dark) {
@@ -212,23 +235,24 @@
         }
 
         .forecast-date {
-            font-size: 0.8rem;
+            font-size: 0.75rem;
             color: var(--color-text-secondary);
-            margin-bottom: 0.25rem;
+            margin-bottom: 0.2rem;
+            white-space: nowrap;
         }
 
         .forecast-icon {
-            font-size: 1.5rem;
-            margin-bottom: 0.25rem;
+            font-size: 1.25rem;
+            margin-bottom: 0.2rem;
         }
 
         .forecast-temp {
-            font-size: 0.9rem;
+            font-size: 0.85rem;
             font-weight: 500;
         }
 
         .forecast-precip {
-            font-size: 0.8rem;
+            font-size: 0.7rem;
             color: var(--color-text-secondary);
         }
 
@@ -255,10 +279,6 @@
 
             h1 {
                 font-size: 2rem;
-            }
-
-            .forecast-grid {
-                grid-template-columns: 1fr;
             }
         }
 
@@ -330,7 +350,7 @@
 
 <body>
     <div class="container">
-        <h1>Weather Dashboard</h1>
+        <h1>Shames Family Weather Dashboard</h1>
         <p class="subtitle">Current weather and 3‑day forecast (today + next 2 days) | v1.0</p>
 
         <div class="controls">
@@ -344,6 +364,8 @@
                     <option value="rishon">Rishon LeZion, Israel</option>
                     <option value="rehovot">Rehovot, Israel</option>
                     <option value="tekoa">Tekoa, Israel</option>
+                    <option value="kiryat_shemona">Kiryat Shemona, Israel</option>
+                    <option value="eilat">Eilat, Israel</option>
                 </optgroup>
                 <optgroup label="USA">
                     <option value="nyc">New York City, NY</option>
@@ -376,6 +398,8 @@
             'rishon': { name: 'Rishon LeZion', country: 'Israel', lat: 31.9710, lon: 34.7894 },
             'rehovot': { name: 'Rehovot', country: 'Israel', lat: 31.8914, lon: 34.8106 },
             'tekoa': { name: 'Tekoa', country: 'Israel', lat: 31.6167, lon: 35.1667 },
+            'kiryat_shemona': { name: 'Kiryat Shemona', country: 'Israel', lat: 33.2073, lon: 35.5721 },
+            'eilat': { name: 'Eilat', country: 'Israel', lat: 29.5581, lon: 34.9482 },
             'nyc': { name: 'New York City', country: 'NY, USA', lat: 40.7128, lon: -74.0060 },
             'la': { name: 'Los Angeles', country: 'CA, USA', lat: 34.0522, lon: -118.2437 },
             'chicago': { name: 'Chicago', country: 'IL, USA', lat: 41.8781, lon: -87.6298 },
@@ -548,12 +572,19 @@
             return `
             <div class="weather-card">
                 <button class="remove-btn" onclick="removeLocation(${index})" title="Remove">×</button>
-                <div class="location-name">${data.location.name}</div>
-                <div class="country">${data.location.country}</div>
+                
+                <div class="card-header">
+                    <div class="location-info">
+                        <div class="location-name">${data.location.name}</div>
+                        <div class="country">${data.location.country}</div>
+                    </div>
+                </div>
 
-                <div class="weather-icon">${currentInfo.icon}</div>
-                <div class="temperature">${Math.round(current.temperature_2m)}°</div>
-                <div class="condition-text">${currentInfo.description}</div>
+                <div class="current-weather">
+                    <div class="weather-icon">${currentInfo.icon}</div>
+                    <div class="temperature">${Math.round(current.temperature_2m)}°</div>
+                    <div class="condition-text">${currentInfo.description}</div>
+                </div>
 
                 <div class="weather-details">
                     <div class="detail-item">
