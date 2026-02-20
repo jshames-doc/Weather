@@ -257,13 +257,73 @@
                 font-size: 2rem;
             }
 
-            .weather-grid {
-                grid-template-columns: 1fr;
-            }
-
             .forecast-grid {
                 grid-template-columns: 1fr;
             }
+        }
+
+        /* New styles for city management */
+        .controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .city-select {
+            padding: 0.75rem;
+            border-radius: 8px;
+            border: 1px solid var(--color-card-border);
+            background: var(--color-surface);
+            color: var(--color-text);
+            font-size: 1rem;
+            min-width: 200px;
+        }
+
+        .add-btn {
+            background: var(--color-teal-500);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .add-btn:hover {
+            background: var(--color-teal-600);
+            transform: translateY(-1px);
+        }
+
+        .weather-card {
+            position: relative;
+        }
+
+        .remove-btn {
+            position: absolute;
+            top: 0.75rem;
+            right: 0.75rem;
+            background: rgba(255, 84, 89, 0.1);
+            color: #ff5459;
+            border: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.2s ease;
+            line-height: 1;
+        }
+
+        .remove-btn:hover {
+            background: #ff5459;
+            color: white;
         }
     </style>
 </head>
@@ -271,9 +331,36 @@
 <body>
     <div class="container">
         <h1>Weather Dashboard</h1>
-        <p class="subtitle">Current weather and 3‑day forecast (today + next 2 days)</p>
+        <p class="subtitle">Current weather and 3‑day forecast (today + next 2 days) | v1.0</p>
 
-        <button class="refresh-btn" id="refreshBtn">🔄 Refresh Weather</button>
+        <div class="controls">
+            <button class="refresh-btn" id="refreshBtn" style="margin-bottom: 0;">🔄 Refresh All</button>
+            <select id="citySelect" class="city-select">
+                <option value="">-- Pick a city --</option>
+                <optgroup label="Israel">
+                    <option value="jerusalem">Jerusalem, Israel</option>
+                    <option value="telaviv">Tel Aviv, Israel</option>
+                    <option value="haifa">Haifa, Israel</option>
+                    <option value="rishon">Rishon LeZion, Israel</option>
+                    <option value="rehovot">Rehovot, Israel</option>
+                    <option value="tekoa">Tekoa, Israel</option>
+                </optgroup>
+                <optgroup label="USA">
+                    <option value="nyc">New York City, NY</option>
+                    <option value="la">Los Angeles, CA</option>
+                    <option value="chicago">Chicago, IL</option>
+                    <option value="houston">Houston, TX</option>
+                    <option value="phoenix">Phoenix, AZ</option>
+                    <option value="phila">Philadelphia, PA</option>
+                    <option value="sanantonio">San Antonio, TX</option>
+                    <option value="sandiego">San Diego, CA</option>
+                    <option value="dallas">Dallas, TX</option>
+                    <option value="sanjose">San Jose, CA</option>
+                    <option value="orlando">Orlando, FL</option>
+                </optgroup>
+            </select>
+            <button id="addCityBtn" class="add-btn">➕ Add City</button>
+        </div>
 
         <div id="weatherContainer" class="weather-grid">
             <div class="loading">Loading weather data...</div>
@@ -281,29 +368,59 @@
     </div>
 
     <script>
-        // Locations
-        const locations = [
-            {
-                name: 'Rehovot',
-                country: 'Israel',
-                lat: 31.8914,
-                lon: 34.8106
-            },
-            {
-                name: 'Tekoa',
-                country: 'Israel',
-                lat: 31.6167,
-                lon: 35.1667
-            },
-            {
-                name: 'Orlando',
-                country: 'Florida, USA',
-                lat: 28.5383,
-                lon: -81.3792
-            }
-        ];
+        // Predefined city data
+        const citiesData = {
+            'jerusalem': { name: 'Jerusalem', country: 'Israel', lat: 31.771959, lon: 35.217018 },
+            'telaviv': { name: 'Tel Aviv', country: 'Israel', lat: 32.0853, lon: 34.7818 },
+            'haifa': { name: 'Haifa', country: 'Israel', lat: 32.794044, lon: 34.989571 },
+            'rishon': { name: 'Rishon LeZion', country: 'Israel', lat: 31.9710, lon: 34.7894 },
+            'rehovot': { name: 'Rehovot', country: 'Israel', lat: 31.8914, lon: 34.8106 },
+            'tekoa': { name: 'Tekoa', country: 'Israel', lat: 31.6167, lon: 35.1667 },
+            'nyc': { name: 'New York City', country: 'NY, USA', lat: 40.7128, lon: -74.0060 },
+            'la': { name: 'Los Angeles', country: 'CA, USA', lat: 34.0522, lon: -118.2437 },
+            'chicago': { name: 'Chicago', country: 'IL, USA', lat: 41.8781, lon: -87.6298 },
+            'houston': { name: 'Houston', country: 'TX, USA', lat: 29.7633, lon: -95.3633 },
+            'phoenix': { name: 'Phoenix', country: 'AZ, USA', lat: 33.4484, lon: -112.0740 },
+            'phila': { name: 'Philadelphia', country: 'PA, USA', lat: 39.9524, lon: -75.1636 },
+            'sanantonio': { name: 'San Antonio', country: 'TX, USA', lat: 29.4243, lon: -98.4911 },
+            'sandiego': { name: 'San Diego', country: 'CA, USA', lat: 32.7157, lon: -117.1647 },
+            'dallas': { name: 'Dallas', country: 'TX, USA', lat: 32.7792, lon: -96.8089 },
+            'sanjose': { name: 'San Jose', country: 'CA, USA', lat: 37.3394, lon: -121.8950 },
+            'orlando': { name: 'Orlando', country: 'FL, USA', lat: 28.5383, lon: -81.3792 }
+        };
 
-        // Weather code mapping (Open-Meteo)[web:22]
+        // Locations state
+        let locations = [];
+
+        // Load locations from localStorage or use defaults
+        function initLocations() {
+            const saved = localStorage.getItem('weather_locations');
+            if (saved) {
+                try {
+                    locations = JSON.parse(saved);
+                } catch (e) {
+                    console.error('Failed to parse saved locations', e);
+                    useDefaultLocations();
+                }
+            } else {
+                useDefaultLocations();
+            }
+        }
+
+        function useDefaultLocations() {
+            locations = [
+                citiesData['rehovot'],
+                citiesData['tekoa'],
+                citiesData['orlando']
+            ];
+            saveLocations();
+        }
+
+        function saveLocations() {
+            localStorage.setItem('weather_locations', JSON.stringify(locations));
+        }
+
+        // Weather code mapping (Open-Meteo)
         const weatherCodes = {
             0: { description: 'Clear sky', icon: '☀️' },
             1: { description: 'Mainly clear', icon: '🌤️' },
@@ -336,7 +453,7 @@
         };
 
         // Fetch both current and daily forecast (today + next 2 days)
-        async function fetchWeatherForLocation(location) {
+        async function fetchWeatherForLocation(location, index) {
             const url = `https://api.open-meteo.com/v1/forecast` +
                 `?latitude=${location.lat}` +
                 `&longitude=${location.lon}` +
@@ -353,6 +470,7 @@
                 const data = await response.json();
                 return {
                     location,
+                    index,
                     current: data.current,
                     daily: data.daily,
                     timezone: data.timezone
@@ -361,6 +479,7 @@
                 console.error(`Error fetching weather for ${location.name}:`, error);
                 return {
                     location,
+                    index,
                     error: error.message
                 };
             }
@@ -382,9 +501,11 @@
         }
 
         function createWeatherCard(data) {
+            const index = data.index;
             if (data.error) {
                 return `
                 <div class="weather-card">
+                    <button class="remove-btn" onclick="removeLocation(${index})" title="Remove">×</button>
                     <div class="location-name">${data.location.name}</div>
                     <div class="country">${data.location.country}</div>
                     <div class="error">Unable to load weather data</div>
@@ -426,6 +547,7 @@
 
             return `
             <div class="weather-card">
+                <button class="remove-btn" onclick="removeLocation(${index})" title="Remove">×</button>
                 <div class="location-name">${data.location.name}</div>
                 <div class="country">${data.location.country}</div>
 
@@ -459,16 +581,48 @@
 
         async function loadWeather() {
             const container = document.getElementById('weatherContainer');
+            if (locations.length === 0) {
+                container.innerHTML = '<div class="loading">No locations added. Pick a city from the list above!</div>';
+                return;
+            }
             container.innerHTML = '<div class="loading">Loading weather data...</div>';
 
-            const promises = locations.map(loc => fetchWeatherForLocation(loc));
+            const promises = locations.map((loc, idx) => fetchWeatherForLocation(loc, idx));
             const results = await Promise.all(promises);
 
             container.innerHTML = results.map(r => createWeatherCard(r)).join('');
         }
 
-        document.getElementById('refreshBtn').addEventListener('click', loadWeather);
+        function addLocation() {
+            const select = document.getElementById('citySelect');
+            const cityKey = select.value;
+            if (!cityKey) return;
 
+            const cityData = citiesData[cityKey];
+
+            // Check if already added
+            const exists = locations.find(loc => loc.name === cityData.name && loc.lat === cityData.lat);
+            if (exists) {
+                alert('This city is already on your dashboard!');
+                return;
+            }
+
+            locations.push(cityData);
+            saveLocations();
+            loadWeather();
+            select.value = ''; // Reset select
+        }
+
+        function removeLocation(index) {
+            locations.splice(index, 1);
+            saveLocations();
+            loadWeather();
+        }
+
+        document.getElementById('refreshBtn').addEventListener('click', loadWeather);
+        document.getElementById('addCityBtn').addEventListener('click', addLocation);
+
+        initLocations();
         loadWeather();
     </script>
 </body>
